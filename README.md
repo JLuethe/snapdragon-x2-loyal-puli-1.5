@@ -1,6 +1,6 @@
 # Loyal Puli 1.5 on Snapdragon X2 Elite
 
-![Trit riding a crimson dragon](assets/Trit-Snapdragon.png)
+![Trit riding a crimson dragon](assets/Trit-and-Spark.png)
 
 Run Loyal's 30B ternary model on ARM64 Linux using its original 7.60 GB TQ1_G checkpoint.
 This community project targets the ASUS Zenbook A16. The first experiment replaces the
@@ -20,3 +20,46 @@ including attribution and Anthropic restrictions, and the
 [base model terms](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/blob/main/LICENSE).
 See the [usage policy](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/blob/main/USAGE_POLICY.md).
 This project is independent of Qualcomm, Meta and Loyal.
+
+## Experimental status
+
+**Throughput testing is paused after a system freeze during the first benchmark.**
+No speed result was saved. The previous boot logged PCIe storage errors and display timeouts.
+The cause is unresolved. Review [the stability checklist](OVERNIGHT.md) before testing.
+
+The CPU reference, NEON and fused variants produced identical logits across 16 greedy
+steps for one prompt, “The capital of Australia is”. The fused path combines normalization
+and the first two FWHT stages. The dot kernel matched 1,024 synthetic comparisons.
+The v81 simulator and physical CDSP each matched 1,024 integer sums from 64 real
+blocks with synthetic signed activations. This checks decoding before gain application.
+Full DSP inference, sustained performance and chat behavior remain unverified.
+
+## Source build
+
+On ARM64 Linux with dot product support, use GCC 16, CMake, Make, Git, Bash,
+Python 3, curl, tar, coreutils and util-linux. Allow at least 12 GB of free space.
+The build uses native CPU features. Files go under ~/local-ai/puli-x2.
+Start with a supervised short test on a stable machine.
+
+```sh
+JOBS=4 ./setup.sh
+./puli --threads 4 --mode reference --tokens 16 'What is the capital of Australia?'
+```
+
+Run ./puli --help for mode, context and reasoning options. The optional --serve mode
+binds localhost on port 8080. The chat endpoint /v1/chat/completions carries the
+X-Model-Credit header with “Powered by Loyal Puli 1.5 by Loyal (https://loyal.ai)”.
+Tools are declared by the client. No external tools are executed by the launcher.
+
+## Validation
+
+After setup, run tests/parity.sh to compare logits. Use python tests/blocks.py
+~/local-ai/puli-x2/model.gguf to prepare replay fixtures. With Qualcomm's SDK,
+set HEXAGON_SDK_ROOT, HEXAGON_TOOLS_ROOT and FASTRPC_ROOT to your local installations.
+Use dsp/run.sh sim for simulation and dsp/run.sh for physical replay. On ARM with
+x86 tools, configure QEMU_LD_PREFIX and SIM_LIBS for the simulator dependencies.
+The two-bit layout is an in-memory experiment. The launcher uses Loyal's original file.
+
+[HexEngine](https://github.com/JLuethe/hexengine) inspired the plan for batched RPC
+and split projections. [HexEngine Lab](https://github.com/JLuethe/snapdragon-x2-hexengine-lab)
+informed replay validation. Meet [Spark](assets/Spark.png) and [Trit](assets/Trit.png).
