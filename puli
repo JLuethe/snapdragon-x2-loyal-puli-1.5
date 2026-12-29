@@ -36,7 +36,7 @@ def main():
     if args.mode == "x2":
         print("Based on Loyal Puli 1.5 by Loyal (https://loyal.ai), Q2_X2 repack", file=sys.stderr)
         if args.draft:
-            cli.error("Draft compatibility is unverified for Q2_X2")
+            cli.error("Q2_X2 draft mode is test-only. The tested DFlash2 draft accepted 0/15 proposals.")
         model = HOME / "Loyal-Puli-1.5-30B-Q2_X2.gguf"
         directory = ROOT / "x2-bin" if (ROOT / "x2-bin/llama-server").exists() else HOME / "x2-runtime/build/bin"
         if not (directory / "llama-server").is_file() or not model.is_file():

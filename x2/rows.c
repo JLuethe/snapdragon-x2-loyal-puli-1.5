@@ -95,7 +95,16 @@ int main(void){
     int closed=pulidsp_close(h);
     if(!invalid || closed || pulidsp_open(pulidsp_URI "&_dom=cdsp",&h))return 4;
     puts("short request rejected, session closed and reopened");
-    rc=replay(h,B,0)||replay(h,B,12)||replay(h,32,12)||replay(h,B,6);
+    // Same fixture as the legacy calls. Pass the activation vector once.
+    int32 tile[N];
+    uint32 service=0;
+    double start=now();
+    rc=pulidsp_project(h,weights[0][0],sizeof weights,acts[0],sizeof acts,
+                       tile,N,&service);
+    double elapsed=now()-start;
+    if(!rc && memcmp(tile,ref,sizeof ref))rc=6;
+    if(!rc)printf("project rows=12 calls=1 service_us=%u wall_us=%.1f exact=12/12\n",service,elapsed);
+    rc=rc||replay(h,B,0)||replay(h,B,12)||replay(h,32,12)||replay(h,B,6);
     int close_rc=pulidsp_close(h);
     return rc||close_rc;
 }

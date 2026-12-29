@@ -1,8 +1,8 @@
 # Trit and Spark • overnight engineering checklist
 
-**77 of 102 numbered tasks complete.** Of the 25 still open, three have partial evidence. See [the December 29 report](VALIDATION.md) for checksums, observations and the unresolved crash. The earlier 12 unnumbered checks are separate.
+**81 of 102 numbered tasks complete.** Of the 21 still open, four have partial evidence. See [the December 29 report](VALIDATION.md) for checksums, observations and the unresolved crash. The earlier 12 unnumbered checks are separate.
 
-Keep sustained performance work paused. Checks 044, 048, 051 and 053 use short correctness runs only. Checks 072, 076, 079 and 080 cover a single traced token and a sample of twelve FFN rows. Check 056 covers correctness only. Check 078 identifies an address-space ceiling. Check 098 publishes the short validation table only. Check 089 covers configured capacity with a short prompt. Checks 085 and 087 cover template rendering.
+Keep sustained performance work paused. Checks 044, 048, 051 and 053 use short correctness runs only. Checks 072, 076, 079 and 080 cover a single traced token and a sample of twelve FFN rows. Check 056 covers correctness only. Check 069 compares original NEON and Q2_X2. Check 082 covers a hybrid layer with all six ternary projections on DSP. Check 092 tested a single Stock 309 draft. Check 093 measures server peak memory on a short counting prompt. Check 078 identifies an address-space ceiling. Check 098 publishes the short validation table only. Check 089 covers configured capacity with a short prompt. Checks 085 and 087 cover template rendering.
 
 ## Completed before the interruption
 
@@ -103,7 +103,7 @@ Stop on any new storage errors, controller reset, persistent display lag, failed
 - [x] 066. Keep activation quantization fixed during weight comparisons.
 - [x] 067. Evaluate Q8_0 activations separately from Q8_K.
 - [ ] 068. Compare official Q4_K_M and Q8_0 checkpoints after checking disk space.
-- [ ] 069. Measure task quality and logit drift on a common prompt set.
+- [x] 069. Measure task quality and logit drift on a common prompt set.
 
 ## Hexagon v81 • inspired by HexEngine
 
@@ -119,8 +119,8 @@ Stop on any new storage errors, controller reset, persistent display lag, failed
 - [x] 079. Compare CPU-only and split FFN rows at fixed token counts.
 - [x] 080. Validate output stitching and synchronization at the split.
 - [ ] 081. **Partial** Check mapped buffer lifetime and cleanup on early exit.
-- [ ] 082. Test a single layer before expanding offload.
-- [ ] 083. Require matched end-to-end logits and a repeatable speedup before enabling hybrid mode.
+- [x] 082. Test a single layer before expanding offload.
+- [ ] 083. **Partial** Require matched end-to-end logits and a repeatable speedup before enabling hybrid mode.
 
 ## Application and release
 
@@ -132,8 +132,8 @@ Stop on any new storage errors, controller reset, persistent display lag, failed
 - [x] 089. Compare 512, 2K, 4K and 8K contexts before considering longer runs.
 - [ ] 090. **Partial** Compare FP16 and Q8 KV memory, latency and quality.
 - [ ] 091. Check long-context retrieval with a known answer.
-- [ ] 092. Verify DFlash 2 draft compatibility before enabling speculation.
-- [ ] 093. Record acceptance rate, memory overhead and net decode improvement.
+- [x] 092. Verify DFlash 2 draft compatibility before enabling speculation.
+- [x] 093. Record acceptance rate, memory overhead and net decode improvement.
 - [x] 094. Check a clean source build outside the primary workspace.
 - [x] 095. Test interrupted downloads and checksum failures.
 - [x] 096. Build a relocatable ARM64 release with dependency notices.

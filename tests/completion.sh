@@ -8,7 +8,7 @@ g="$d/llama.cpp-b13449"
 model="$d/model.gguf"
 case "$mode" in
 reference|neon|fused) ;;
-x2) g="$d/x2-runtime"; model="$d/Loyal-Puli-1.5-30B-Q2_X2.gguf";;
+x2) g="$d/x2-runtime"; model="${PULI_X2_FILE:-$d/Loyal-Puli-1.5-30B-Q2_X2.gguf}";;
 *) exit 2;;
 esac
 bin=$g/build/bin

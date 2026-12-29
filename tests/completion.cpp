@@ -71,6 +71,9 @@ int main(int argc,char **argv){
             if(fwrite(p,sizeof(float),nv,stdout)!=(size_t)nv) return 10;
             fprintf(stderr,"id %d\n",t[0]);
         }
+        fprintf(stderr,"answer=");
+        for(unsigned char c:text)fprintf(stderr,"%02x",(unsigned)c);
+        fprintf(stderr,"\n");
         fprintf(stderr,"sample=%d prompt=%d prefill_ms=%.2f remaining_steps=%d remaining_ms=%.2f text=%s\n",
                 i-3,prompt,prefill,steps-1,ms(decode),text.c_str());
     }

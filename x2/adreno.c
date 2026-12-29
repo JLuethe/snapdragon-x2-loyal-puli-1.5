@@ -2,9 +2,11 @@
 #include <CL/cl.h>
 #include <stdio.h>
 #include <math.h>
+#include <string.h>
 #include "x2fixture.h"
 #define OK(e) do { int status=(e); if(status){fprintf(stderr,"%s: %d\n",#e,status);return 1;} } while(0)
-int main(void){
+#include "gpu_rows.h"
+int main(int argc,char **argv){
     puts("Based on Loyal Puli 1.5 by Loyal (https://loyal.ai), Q2_X2 replay");
     cl_platform_id platform;
     cl_device_id gpu;
@@ -48,5 +50,6 @@ int main(void){
         fprintf(stderr,"score %zu: %.9g vs %.9g\n",i,values[i],scores[i]);return 5;}
     printf("%zu exact sums, %zu exact scaled blocks\n",n*16,n);
     for(int i=0;i<4;i++) clReleaseMemObject(buf[i]);
+    if(argc==2 && !strcmp(argv[1],"--rows")) OK(gpu_rows(ctx,q,p));
     clReleaseKernel(k);clReleaseProgram(p);clReleaseCommandQueue(q);clReleaseContext(ctx);
 }

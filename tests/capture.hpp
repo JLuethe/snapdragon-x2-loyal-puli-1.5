@@ -14,6 +14,16 @@ struct Trace {
     }
     static bool watch(ggml_tensor *t,bool ask,void *ptr){
         auto &self=*static_cast<Trace*>(ptr);
+        if(std::getenv("PULI_LAYER")){
+            bool selected=named(t,"l_out-0");
+            if(ask)return ggml_nrows(t)==1 && (selected || (t->op==GGML_OP_MUL_MAT && t->src[0] &&
+                !strncmp(t->src[0]->name,"blk.0.",6) && (int)t->src[0]->type==145));
+            if(selected){
+                self.save("layer",t,6656);
+                self.done=true;
+            } else self.save(t->src[0]->name,t,t->ne[0]);
+            return true;
+        }
         if(self.done) return !ask;
         auto *a=t->src[0],*b=t->src[1];
         const bool scale=t->op==GGML_OP_MUL && named(b,"blk.0.ffn_gate.in_scale");

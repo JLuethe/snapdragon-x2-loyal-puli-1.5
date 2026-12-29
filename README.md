@@ -23,12 +23,12 @@ This project is independent of Qualcomm, Meta and Loyal.
 
 ## Q2_X2 kernel results
 
-[See the layout, validation and build steps](X2.md). The new ARM64 CPU type matched all 312 sampled projection rows. Adreno X2-90 and Hexagon v81 each reproduced 4,992 integer sums and 312 scaled blocks. These are small correctness tests. Both accelerator paths run separately from llama.cpp.
+[See the layout, validation and build steps](X2.md). The new ARM64 CPU type matched all 312 sampled projection rows. Adreno X2-90 and Hexagon v81 each reproduced 4,992 integer sums and 312 scaled blocks. These are small correctness tests. The Adreno replay runs independently. The Hexagon integration is limited to a test executable.
 
 ## Experimental status
 
 **Throughput testing is paused after a system freeze during the first benchmark.**
-No speed result was saved. The previous boot logged PCIe storage errors and display timeouts.
+The interrupted run yielded no usable throughput result. The previous boot logged PCIe storage errors and display timeouts.
 The cause is unresolved. Review [the stability checklist](OVERNIGHT.md) before testing.
 
 The CPU reference, NEON and fused variants produced identical logits across 16 greedy
@@ -36,9 +36,10 @@ steps for one prompt, “The capital of Australia is”. The fused path combines
 and the first two FWHT stages. The dot kernel matched 1,024 synthetic comparisons.
 The v81 simulator and physical CDSP each matched 1,024 integer sums from 64 real
 blocks with synthetic signed activations. This checks decoding before gain application.
-The local Q2_X2 conversion matched NEON on 4,040,960 logits across five short prompts.
-Live chat, streaming and prompt reuse passed. A physical Hexagon replay matched all twelve
-sampled FFN rows after a rounding fix. Full DSP inference and sustained speed remain open.
+The local Q2_X2 conversion matched NEON on 8,890,112 logits across thirteen short prompts.
+Live chat, streaming and prompt reuse passed. Adreno matched twelve complete FFN rows.
+Hexagon computed all six ternary projections in layer 0 and matched the CPU layer output and logits.
+The hybrid step was slower. DFlash2 accepted zero of fifteen proposals on a short test for each target. Full DSP inference and sustained speed remain open.
 [Read the validation report and checksums](VALIDATION.md).
 
 ## Source build
