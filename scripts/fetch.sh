@@ -9,10 +9,17 @@ get() {
     local file=$1 url=$2 hash=$3
     if [[ -f $file ]]; then
         echo "$hash  $file" | sha256sum -c -
-        return
+        return $?
     fi
-    curl -fL --speed-limit 2048 --speed-time 25 --retry 4 -C - "$url" -o "$file.part"
-    echo "$hash  $file.part" | sha256sum -c -
+    if [[ -f $file.part ]] && echo "$hash  $file.part" | sha256sum --status -c -; then
+        mv "$file.part" "$file"
+        return $?
+    fi
+    curl -fL --speed-limit 2048 --speed-time 25 --retry 4 -C - "$url" -o "$file.part" || return 1
+    if ! echo "$hash  $file.part" | sha256sum -c -; then
+        mv "$file.part" "$file.rejected.$BASHPID"
+        return 1
+    fi
     mv "$file.part" "$file"
 }
 u=https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/resolve/1942c4667ec1ac4ba2c64513739f3b99390ab983

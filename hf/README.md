@@ -22,3 +22,9 @@ Read the [NAL terms](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/blob
 and [base model usage policy](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/blob/main/USAGE_POLICY.md)
 before use. The MIT license on our runtime code does not cover the weights.
 Independent community project, unaffiliated with Qualcomm, Meta or Loyal.
+
+## Experimental Q2_X2
+
+Based on Loyal Puli 1.5 by [Loyal](https://loyal.ai), with 256 ternary values repacked into four two-bit planes and the original gains and scales retained. The CPU kernel matched a complete sampled row in each of 312 tensors. Adreno X2-90 and physical Hexagon v81 independently matched 4,992 sums and 312 scaled blocks in standalone tests using synthetic activations. The current accelerator work covers block replay only. Full converted-model generation remains unverified. No derivative checkpoint is hosted here.
+
+[Read the test methods, limitations and HexEngine review](https://github.com/JLuethe/snapdragon-x2-loyal-puli-1.5/blob/main/X2.md).

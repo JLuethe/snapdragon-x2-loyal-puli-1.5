@@ -1,0 +1,13 @@
+#include "pulidsp.h"
+#include "qurt.h"
+int x2_hvx(const unsigned char *,int,int *,int);
+int pulidsp_open(const char *uri, remote_handle64 *h){ (void)uri; *h=1; return 0; }
+int pulidsp_close(remote_handle64 h){ (void)h; return 0; }
+int pulidsp_replay(remote_handle64 h,const uint8 *data,int bytes,int32 *sums,int count){
+    (void)h;
+    if(bytes<=0 || bytes>326*32 || bytes%326 || count!=bytes/326*17) return 1;
+    if(qurt_hvx_lock(QURT_HVX_MODE_128B)!=0) return 2;
+    int rc=x2_hvx(data,bytes,(int *)sums,count);
+    qurt_hvx_unlock();
+    return rc;
+}

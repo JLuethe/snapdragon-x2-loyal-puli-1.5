@@ -21,6 +21,10 @@ including attribution and Anthropic restrictions, and the
 See the [usage policy](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/blob/main/USAGE_POLICY.md).
 This project is independent of Qualcomm, Meta and Loyal.
 
+## Q2_X2 kernel results
+
+[See the layout, validation and build steps](X2.md). The new ARM64 CPU type matched all 312 sampled projection rows. Adreno X2-90 and Hexagon v81 each reproduced 4,992 integer sums and 312 scaled blocks. These are small correctness tests. Both accelerator paths run separately from llama.cpp.
+
 ## Experimental status
 
 **Throughput testing is paused after a system freeze during the first benchmark.**

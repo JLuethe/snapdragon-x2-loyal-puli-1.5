@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Start a local server or make a one-shot chat request."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -24,7 +25,7 @@ def main():
     cli.add_argument("--threads", type=int, default=12)
     cli.add_argument("--ctx", type=int, default=4096)
     cli.add_argument("--tokens", type=int, default=256)
-    cli.add_argument("--mode", choices=["reference", "neon", "fused"], default="neon")
+    cli.add_argument("--mode", choices=["reference", "neon", "fused", "x2"], default="neon")
     cli.add_argument("--effort", choices=["low", "medium", "high", "xhigh"], default="low")
     cli.add_argument("--draft", type=Path, help="Experimental DFlash 2 draft GGUF")
     args = cli.parse_args()
@@ -32,21 +33,39 @@ def main():
         cli.error("Choose either --serve or a prompt")
     if min(args.tokens, args.threads, args.ctx) < 1 or args.ctx > 131072:
         cli.error("Use positive arguments and context <= 131072")
-    print(CREDIT, file=sys.stderr, flush=True)
-    if not (BIN / "llama-server").exists():
-        subprocess.run([ROOT / "setup.sh"], check=True, stdout=sys.stderr)
+    if args.mode == "x2":
+        print("Based on Loyal Puli 1.5 by Loyal (https://loyal.ai), Q2_X2 repack", file=sys.stderr)
+        if args.draft:
+            cli.error("Draft compatibility is unverified for Q2_X2")
+        model = HOME / "Loyal-Puli-1.5-30B-Q2_X2.gguf"
+        directory = HOME / "x2-runtime/build/bin"
+        if not (directory / "llama-server").is_file() or not model.is_file():
+            cli.error("Q2_X2 needs a completed x2/build.sh and validated local conversion")
+        metadata = json.loads(model.with_suffix(".json").read_text())
+        if metadata["bytes"] != model.stat().st_size or metadata["tensors"] != 312:
+            cli.error("Unexpected X2 manifest")
+        with model.open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != metadata["sha256"]:
+                cli.error("Q2_X2 checksum mismatch")
+        env = dict(os.environ, LD_LIBRARY_PATH=str(directory))
     else:
-        subprocess.run([ROOT / "scripts/fetch.sh"], check=True, stdout=sys.stderr)
-    variant = (ROOT if BIN == ROOT / "bin" else HOME) / args.mode
-    if args.mode != "fused" and not (variant / "libggml-cpu.so.1").exists():
-        cli.error("Requested CPU library missing")
-    env = dict(os.environ, LD_LIBRARY_PATH=f"{variant}:{BIN}")
+        print(CREDIT, file=sys.stderr, flush=True)
+        model = HOME / "model.gguf"
+        directory = BIN
+        if not (BIN / "llama-server").exists():
+            subprocess.run([ROOT / "setup.sh"], check=True, stdout=sys.stderr)
+        else:
+            subprocess.run([ROOT / "scripts/fetch.sh"], check=True, stdout=sys.stderr)
+        variant = (ROOT if BIN == ROOT / "bin" else HOME) / args.mode
+        if args.mode != "fused" and not (variant / "libggml-cpu.so.1").exists():
+            cli.error("Requested CPU library missing")
+        env = dict(os.environ, LD_LIBRARY_PATH=f"{variant}:{BIN}")
     port = args.port or 8080
     if not args.serve:
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
-    cmd = [BIN / "llama-server", "-m", HOME / "model.gguf", "--host", "127.0.0.1",
+    cmd = [directory / "llama-server", "-m", model, "--host", "127.0.0.1",
            "--port", str(port), "-t", str(args.threads), "-c", str(args.ctx),
            "-np", "1", "-ngl", "0", "--jinja", "--no-webui", "--no-warmup"]
     if args.draft:
