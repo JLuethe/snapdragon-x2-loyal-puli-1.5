@@ -42,7 +42,7 @@ def verify(folder):
     allowed={*TERMS,NAME,meta.name,'NOTICE','README.md','SHA256SUMS'}
     if any(p.name not in allowed or p.is_symlink() for p in folder.iterdir()):
         raise ValueError('unexpected release contents')
-    shutil.copyfile(Path(__file__).resolve().parents[1]/'hf/CANDIDATE.md',folder/'README.md')
+    shutil.copyfile(Path(__file__).resolve().parents[1]/'hf/README.md',folder/'README.md')
     checks=[]
     for name in sorted(allowed-{'SHA256SUMS'}):
         sha=manifest['sha256'] if name==NAME else digest(folder/name)

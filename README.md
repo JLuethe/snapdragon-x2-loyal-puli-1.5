@@ -21,6 +21,35 @@ including attribution and Anthropic restrictions, and the
 See the [usage policy](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/blob/main/USAGE_POLICY.md).
 This project is independent of Qualcomm, Meta and Loyal.
 
+## Download the Q2_X2 release
+
+**Based on Loyal Puli 1.5 by [Loyal](https://loyal.ai), repacked to Q2_X2 by JLuethe.**
+[Hugging Face release](https://huggingface.co/Jpluethe/Loyal-Puli-1.5-30B-Snapdragon-X2-GGUF/tree/1fba5f75a3296c63e6a57abbe252b7a3546dd2f7) ·
+[Model file](https://huggingface.co/Jpluethe/Loyal-Puli-1.5-30B-Snapdragon-X2-GGUF/resolve/1fba5f75a3296c63e6a57abbe252b7a3546dd2f7/Loyal-Puli-1.5-30B-Q2_X2.gguf) ·
+[Manifest](https://huggingface.co/Jpluethe/Loyal-Puli-1.5-30B-Snapdragon-X2-GGUF/resolve/1fba5f75a3296c63e6a57abbe252b7a3546dd2f7/Loyal-Puli-1.5-30B-Q2_X2.json)
+
+The published file is 8,774,824,672 bytes. It needs this project's [custom ARM64 llama.cpp build](X2.md).
+It uses private GGUF type 145. Standard llama.cpp builds may reject or misinterpret it.
+Use a fresh directory so an earlier local conversion and its manifest remain paired.
+
+```sh
+export PULI_HOME="$HOME/local-ai/puli-release"
+mkdir -p "$PULI_HOME"
+x2/build.sh
+(
+    cd "$PULI_HOME" || exit 1
+    set -e
+    base=https://huggingface.co/Jpluethe/Loyal-Puli-1.5-30B-Snapdragon-X2-GGUF/resolve/1fba5f75a3296c63e6a57abbe252b7a3546dd2f7
+    for file in LICENSE LICENSE-NAL.txt USAGE_POLICY.md NOTICE README.md SHA256SUMS Loyal-Puli-1.5-30B-Q2_X2.json Loyal-Puli-1.5-30B-Q2_X2.gguf; do
+        curl -fL --retry 3 -C - "$base/$file" -o "$file"
+    done
+    sha256sum -c SHA256SUMS
+)
+```
+
+After all files verify, run `./puli --mode x2 --threads 4 --ctx 512 --tokens 96 'What is the capital of France?'` in the same shell.
+The runtime defaults to CPU. Keep tests supervised.
+
 ## Q2_X2 kernel results
 
 [See the layout, validation and build steps](X2.md). The new ARM64 CPU type matched all 312 sampled projection rows. Adreno X2-90 and Hexagon v81 each reproduced 4,992 integer sums and 312 scaled blocks. These are small correctness tests. The Adreno replay runs independently. The Hexagon integration is limited to a test executable.

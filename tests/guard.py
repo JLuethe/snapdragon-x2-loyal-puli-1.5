@@ -32,7 +32,8 @@ def desktop():
     subprocess.run(['systemctl','--user','is-active','--quiet','puli-thermal'],check=True)
 if __name__=='__main__':
     Path('build').mkdir(exist_ok=True)
-    lock=open('build/validation.lock','a')
+    publishing=len(sys.argv)>2 and sys.argv[2]=='scripts/publish-release.py'
+    lock=open('build/publish.lock' if publishing else 'build/validation.lock','a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     desktop()
     since=int(time.time())-60
@@ -55,7 +56,7 @@ if __name__=='__main__':
             if time.monotonic()>=next_bus_check:
                 check_bus(since)
                 next_bus_check=time.monotonic()+2
-            if time.monotonic()-start>300: raise TimeoutError()
+            if time.monotonic()-start>(14400 if publishing else 300): raise TimeoutError()
             time.sleep(.2)
     finally:
         if p.poll() is None:

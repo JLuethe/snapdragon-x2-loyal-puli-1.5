@@ -1,32 +1,48 @@
 ---
+license: other
+license_name: no-anthropic-license-v1.0
+license_link: https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/blob/1942c4667ec1ac4ba2c64513739f3b99390ab983/LICENSE-NAL.txt
 base_model: LoyalAI/Loyal-Puli-1.5-30B-GGUF
+base_model_relation: quantized
+pipeline_tag: text-generation
 tags:
+- gguf
 - snapdragon
-- arm64
-- llama.cpp
-- ternary
+- experimental
 ---
-# Loyal Puli 1.5 30B on Snapdragon X2 Elite
 
-![Trit riding a dragon](Trit-and-Spark.png)
+# Loyal Puli 1.5 30B • Q2_X2 for ARM64 Linux
 
-Community runtime and benchmark companion for the ASUS Zenbook A16 running ARM64 Linux.
-This repository currently hosts documentation and artwork only. CPU logit checks and sampled Hexagon replay passed. Throughput testing is paused following a system freeze. The launcher downloads the original
-[7.60 GB TQ1_G GGUF](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/tree/1942c4667ec1ac4ba2c64513739f3b99390ab983) from LoyalAI.
-Use the patched runtime for this format.
+![Trit and Spark](Trit-and-Spark.png)
 
-[Build, run and reproduce the experiments on GitHub](https://github.com/JLuethe/snapdragon-x2-loyal-puli-1.5).
+**Based on Loyal Puli 1.5 by [Loyal](https://loyal.ai), repacked to Q2_X2 by JLuethe.**
 
-Powered by Loyal Puli 1.5 by [Loyal](https://loyal.ai).
-Read the [NAL terms](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/blob/main/LICENSE-NAL.txt)
-and [base model usage policy](https://huggingface.co/LoyalAI/Loyal-Puli-1.5-30B-GGUF/blob/main/USAGE_POLICY.md)
-before use. The MIT license on our runtime code does not cover the weights.
-Independent community project, unaffiliated with Qualcomm, Meta or Loyal.
+This experimental GGUF needs the [custom llama.cpp b13449 runtime](https://github.com/JLuethe/snapdragon-x2-loyal-puli-1.5/blob/main/X2.md).
+Private tensor type 145 is specific to this build. Stock GGUF applications can reject or misinterpret it.
+The 312 ternary matrices use four two-bit planes per 256 weights. Original gains and scales are preserved.
+The extra space simplifies unpacking. The model has no additional training or fine-tuning.
 
-## Experimental Q2_X2
+## Verification and launch
 
-Based on Loyal Puli 1.5 by [Loyal](https://loyal.ai), with 256 ternary values repacked into four two-bit planes and the original gains and scales retained. The CPU kernel matched a complete sampled row in each of 312 tensors. Adreno X2-90 and physical Hexagon v81 independently matched 4,992 sums and 312 scaled blocks in standalone tests using synthetic activations. Adreno also matched twelve complete projection rows. A test-only llama.cpp integration sent all six ternary matrices in layer 0 to Hexagon. Layer output and final logits matched CPU-only execution. The hybrid decode step was slower, so regular inference stays on CPU.
+Use a compatible ARM64 Linux CPU with dot product support. Follow the repository build instructions for
+`x2/build.sh`. Set `PULI_HOME` to the directory containing the resulting x2-runtime link.
+Place the GGUF and same-stem JSON manifest together there. Verify the downloaded files against
+`SHA256SUMS` before use. From the source repository run `./puli --mode x2 --threads 4 --ctx 512 --tokens 96 'What is the capital of France?'`.
+The launcher runs CPU inference. The Hexagon and Adreno experiments require separate tools.
 
-Local Q2_X2 CPU generation matched all 8,890,112 NEON logits across thirteen short prompts. Seven of eight additional probes passed the expected prefix check. A Python completion included an extra prompt marker. Chat and streaming passed. The tested DFlash2 assistant accepted zero of fifteen proposals on each target for a short geography prompt and zero of fifteen on a second Q2_X2 counting prompt. [See checksums and test limits](https://github.com/JLuethe/snapdragon-x2-loyal-puli-1.5/blob/main/VALIDATION.md). The custom checkpoint is staged locally for review. No derivative checkpoint is hosted here.
+## Evaluation and limitations
 
-[Read the test methods, limitations and HexEngine review](https://github.com/JLuethe/snapdragon-x2-loyal-puli-1.5/blob/main/X2.md).
+The local repack matched the original NEON runtime across 13 short prompts and 8,890,112 FP32 logits.
+Seven of eight additional continuation probes met strict prefix rules. The Python response included an
+extra prompt marker. These small tests do not establish general quality, full-context reliability,
+or sustained speed. A prior benchmark froze the development machine. Use short supervised checks.
+See [test conditions and limitations](https://github.com/JLuethe/snapdragon-x2-loyal-puli-1.5/blob/main/VALIDATION.md).
+
+## Terms
+
+See [NOTICE](NOTICE), the [Loyal license](LICENSE-NAL.txt), [Apache 2.0](LICENSE) and
+[Meta usage policy](USAGE_POLICY.md). Preserve the modified-model credit in user interfaces,
+CLI output, API responses and documentation as applicable. The Loyal license restricts use
+by Anthropic, integration with Anthropic products and use of the model or its outputs to
+improve those products. Review sections 10 and 11 before use. The runtime's MIT license
+applies to original project code. This community build has no official endorsement.

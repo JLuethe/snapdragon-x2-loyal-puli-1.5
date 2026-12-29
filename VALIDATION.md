@@ -151,7 +151,7 @@ tests/candidate.sh "$d/hf-candidate"
 
 Use a new destination and allow at least 12 GiB free. The second command requires the earlier NEON smoke trace. To exercise the layer with the candidate, export `PULI_X2_FILE` pointing to its GGUF before running the layer check.
 
-The staged GGUF is 8,774,824,672 bytes with SHA-256 `7eda87966a1ac973dcd48f26c1ca7f6db666f231dadc76d83b489733226a61a0`. Full file readback matched. The modified file loaded with its new name and matched all 808,192 logits of the NEON smoke trace. The layer and fallback tests above also ran with the staged file. The custom weights remain unpublished.
+The staged GGUF is 8,774,824,672 bytes with SHA-256 `7eda87966a1ac973dcd48f26c1ca7f6db666f231dadc76d83b489733226a61a0`. Full file readback matched. The modified file loaded with its new name and matched all 808,192 logits of the NEON smoke trace. The layer and fallback tests above also ran with the staged file. [Release 1fba5f7](https://huggingface.co/Jpluethe/Loyal-Puli-1.5-30B-Snapdragon-X2-GGUF/tree/1fba5f75a3296c63e6a57abbe252b7a3546dd2f7) is public. Anonymous verification matched the remote LFS SHA-256 and length, the first and last 4 KiB of the model, the checksum list and all six accompanying files. Run `python scripts/check-public.py "$d/hf-candidate"` to repeat this check against the local release directory.
 
 ## Laptop health during follow-up
 
