@@ -2,22 +2,23 @@
 from pathlib import Path
 import contextlib,os,signal,subprocess,sys,time,resource,fcntl
 
-zones=list(Path('/sys/class/thermal').glob('thermal_zone*/temp'))
-zones.extend(p for p in Path('/sys/class/hwmon').glob('hwmon*/temp*_input') if (p.parent/'name').read_text().strip() == 'nvme')
+from thermal import SNAPSHOT, clock
+
 pci=list(Path('/sys/bus/pci/devices').glob('0005:*/aer_dev_*'))
 fs=list(Path('/sys/fs/btrfs').glob('*/devinfo/*/error_stats'))
-def check():
-    temps=[]
-    for p in zones:
-        try: temps.append(int(p.read_text()))
-        except (ValueError,OSError): pass
-    if len(temps)<36 or max(temps)>=70000: raise RuntimeError(f'thermal stop: {max(temps,default=None)}')
+def check_pci():
     if len(pci)<6 or any(int(l.split()[-1]) for p in pci for l in p.read_text().splitlines() if l.startswith('TOTAL')): raise RuntimeError('PCIe error or missing telemetry')
+def check():
+    stamp,count,temperature=SNAPSHOT.read_text().split()
+    if not 0<=clock()-float(stamp)<3 or int(count)<36:
+        raise RuntimeError("Missing or stale temperature data")
+    if int(temperature)>=70000:
+        raise RuntimeError(f"thermal stop: {temperature}")
     if any(int(l.split()[-1]) for p in fs for l in p.read_text().splitlines()): raise RuntimeError('Btrfs error')
     if not any(p.read_text().strip()=='1' for p in Path('/sys/class/power_supply').glob('qcom-battmgr-*/online')): raise RuntimeError('AC disconnected')
     mem={l.split(':')[0]:int(l.split()[1]) for l in Path('/proc/meminfo').read_text().splitlines() if l.startswith(('MemAvailable:','SwapFree:'))}
     if mem['MemAvailable']<8*1024**2: raise RuntimeError('memory stop')
-    return max(temps)/1000,mem
+    return int(temperature)/1000,mem
 def check_bus(since):
     messages=subprocess.check_output(
         ['journalctl','-b','-k','-p','warning','--since',f'@{since}',
@@ -37,6 +38,8 @@ if __name__=='__main__':
     since=int(time.time())-60
     check_bus(since)
     next_bus_check=time.monotonic()+2
+    check_pci()
+    next_pci=clock()+5
     peak,mem=check()
     print('Before',peak,mem,file=sys.stderr,flush=True)
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
@@ -46,6 +49,9 @@ if __name__=='__main__':
     try:
         while p.poll() is None:
             peak=max(peak,check()[0])
+            if clock()>=next_pci:
+                check_pci()
+                next_pci=clock()+5
             if time.monotonic()>=next_bus_check:
                 check_bus(since)
                 next_bus_check=time.monotonic()+2
@@ -61,6 +67,7 @@ if __name__=='__main__':
             p.wait()
     desktop()
     check_bus(since)
+    check_pci()
     after=check()
     peak=max(peak,after[0])
     usage=resource.getrusage(resource.RUSAGE_CHILDREN)

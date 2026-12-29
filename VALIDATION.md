@@ -15,6 +15,8 @@ After resume both file digests matched. Short CPU tests showed zero new storage 
 
 Later, repeated I²C and DMA errors appeared on the ASUS embedded controller bus. The temperature monitor and validation wrapper now exclude the embedded controller and retain SoC thermal zones and NVMe sensors. The wrapper also checks for new bus warnings. The relationship to the earlier freeze is unknown.
 
+The monitor samples SoC temperatures every second and NVMe temperatures every five seconds. The validation wrapper shares those samples, stops on data three seconds old, and checks PCIe counters every five seconds during work plus before and after each run. Run `python tests/thermal_check.py` to test the timing and thresholds without heating the machine.
+
 ## CPU correctness
 
 With llama.cpp b13449, four threads, power saver and 512 context, all four paths returned “ Canberra. The capital” for “The capital of Australia is”. All 808,192 FP32 logits matched byte for byte. Q2_X2 sequential and batched prefill also agreed. Arithmetic, code, prose and Unicode added 3,232,768 matching logits for NEON versus Q2_X2. These comparisons cover 20 greedy steps across five prompts.
