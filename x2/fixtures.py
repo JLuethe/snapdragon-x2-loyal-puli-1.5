@@ -13,6 +13,9 @@ lib=c.CDLL(str(Path('build/repack.so').resolve()))
 cpu=c.CDLL(str(Path(sys.argv[2]).resolve()))
 scale=(c.c_float*256).in_dll(cpu,'tq1_g_scale_cpu')
 gain=(c.c_float*4).in_dll(cpu,'tq1_g_gain_cpu')
+fma=c.CDLL('libm.so.6').fmaf
+fma.argtypes=[c.c_float]*3
+fma.restype=c.c_float
 def f32(x): return c.c_float(x).value
 records=bytearray()
 expected=[]
@@ -39,8 +42,8 @@ with open(sys.argv[1],'rb') as f:
         partial=[0.,0.]
         for j,d in enumerate(dots):
             g=(b[52+j//4]>>(2*(j%4)))&3
-            partial[j//8]=f32(partial[j//8]+f32(d*gain[g]))
-        scores.append(f32(f32(partial[0]*scale[b[56]])+f32(partial[1]*scale[b[57]])))
+            partial[j//8]=fma(d,gain[g],partial[j//8])
+        scores.append(fma(partial[0],scale[b[56]],f32(partial[1]*scale[b[57]])))
         records+=dst.raw+a
         time.sleep(.005)
 assert len(scores)==312 and len(widths)==4

@@ -1,0 +1,6 @@
+#include "AEEStdDef.idl"
+#include "remote.idl"
+interface pulidsp : remote_handle64 {
+    AEEResult replay(in sequence<uint8> data, rout sequence<int32> sums);
+    AEEResult timed(in sequence<uint8> data, rout sequence<int32> sums, rout uint32 elapsed_us);
+};

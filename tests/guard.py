@@ -1,0 +1,56 @@
+"""Run one local validation at a time on the A16. Stop on heat or storage faults."""
+from pathlib import Path
+import contextlib,os,signal,subprocess,sys,time,resource,fcntl
+
+zones=list(Path('/sys/class/thermal').glob('thermal_zone*/temp'))
+zones.extend(p for p in Path('/sys/class/hwmon').glob('hwmon*/temp*_input') if (p.parent/'name').read_text().strip() in ('nvme','asus_glymur_ec'))
+pci=list(Path('/sys/bus/pci/devices').glob('0005:*/aer_dev_*'))
+fs=list(Path('/sys/fs/btrfs').glob('*/devinfo/*/error_stats'))
+def check():
+    temps=[]
+    for p in zones:
+        try: temps.append(int(p.read_text()))
+        except (ValueError,OSError): pass
+    if len(temps)<36 or max(temps)>=70000: raise RuntimeError(f'thermal stop: {max(temps,default=None)}')
+    if len(pci)<6 or any(int(l.split()[-1]) for p in pci for l in p.read_text().splitlines() if l.startswith('TOTAL')): raise RuntimeError('PCIe error or missing telemetry')
+    if any(int(l.split()[-1]) for p in fs for l in p.read_text().splitlines()): raise RuntimeError('Btrfs error')
+    if not any(p.read_text().strip()=='1' for p in Path('/sys/class/power_supply').glob('qcom-battmgr-*/online')): raise RuntimeError('AC disconnected')
+    mem={l.split(':')[0]:int(l.split()[1]) for l in Path('/proc/meminfo').read_text().splitlines() if l.startswith(('MemAvailable:','SwapFree:'))}
+    if mem['MemAvailable']<8*1024**2: raise RuntimeError('memory stop')
+    return max(temps)/1000,mem
+def desktop():
+    if subprocess.check_output(['powerprofilesctl','get'],text=True,timeout=2).strip()!='power-saver':
+        raise RuntimeError('power saver required')
+    subprocess.run(['hyprctl','monitors','-j'],stdout=subprocess.DEVNULL,timeout=2,check=True)
+    subprocess.run(['systemctl','--user','is-active','--quiet','puli-thermal'],check=True)
+if __name__=='__main__':
+    Path('build').mkdir(exist_ok=True)
+    lock=open('build/validation.lock','a')
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    desktop()
+    peak,mem=check()
+    print('Before',peak,mem,file=sys.stderr,flush=True)
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+    os.nice(10)
+    start=time.monotonic()
+    p=subprocess.Popen(sys.argv[1:],start_new_session=True,env=dict(os.environ,OMP_NUM_THREADS='4',OPENBLAS_NUM_THREADS='1'))
+    try:
+        while p.poll() is None:
+            peak=max(peak,check()[0])
+            if time.monotonic()-start>300: raise TimeoutError()
+            time.sleep(.2)
+    finally:
+        if p.poll() is None:
+            # Stop the whole group even if the launcher exits before its server.
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(p.pid,signal.SIGTERM)
+                time.sleep(.25)
+                os.killpg(p.pid,signal.SIGKILL)
+            p.wait()
+    desktop()
+    after=check()
+    peak=max(peak,after[0])
+    usage=resource.getrusage(resource.RUSAGE_CHILDREN)
+    print('minor_faults',usage.ru_minflt,'major_faults',usage.ru_majflt,file=sys.stderr)
+    print('After',after,'peak C',peak,'peak RSS KiB',usage.ru_maxrss,file=sys.stderr)
+    sys.exit(p.returncode)

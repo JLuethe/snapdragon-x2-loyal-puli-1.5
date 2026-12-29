@@ -38,7 +38,7 @@ def main():
         if args.draft:
             cli.error("Draft compatibility is unverified for Q2_X2")
         model = HOME / "Loyal-Puli-1.5-30B-Q2_X2.gguf"
-        directory = HOME / "x2-runtime/build/bin"
+        directory = ROOT / "x2-bin" if (ROOT / "x2-bin/llama-server").exists() else HOME / "x2-runtime/build/bin"
         if not (directory / "llama-server").is_file() or not model.is_file():
             cli.error("Q2_X2 needs a completed x2/build.sh and validated local conversion")
         metadata = json.loads(model.with_suffix(".json").read_text())
@@ -66,7 +66,7 @@ def main():
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
     cmd = [directory / "llama-server", "-m", model, "--host", "127.0.0.1",
-           "--port", str(port), "-t", str(args.threads), "-c", str(args.ctx),
+           "--port", str(port), "-t", str(args.threads), "-tb", str(args.threads), "-c", str(args.ctx),
            "-np", "1", "-ngl", "0", "--jinja", "--no-webui", "--no-warmup"]
     if args.draft:
         cmd.extend(["-md", args.draft, "--spec-type", "draft-dflash2"])

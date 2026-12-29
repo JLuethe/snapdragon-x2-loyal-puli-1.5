@@ -32,9 +32,9 @@ int x2_hvx(const unsigned char *records,int bytes,int *out,int count){
         float partial[2]={0,0};
         for(int j=0;j<16;j++){
             int gi=(records[64+j/4]>>(2*(j%4)))&3;
-            partial[j/8]+=gain[gi]*(float)out[j];
+            partial[j/8]=__builtin_fmaf(gain[gi],(float)out[j],partial[j/8]);
         }
-        float score=partial[0]*scale_table[records[68]]+partial[1]*scale_table[records[69]];
+        float score=__builtin_fmaf(partial[0],scale_table[records[68]],partial[1]*scale_table[records[69]]);
         memcpy(out+16,&score,4);
     }
     return 0;

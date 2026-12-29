@@ -18,9 +18,9 @@ if [[ ${1:-sim} == sim ]]; then
     exec "$tools/bin/hexagon-sim" -mv81 --simulated_returnval "$out/sim"
 fi
 [[ $1 == device ]]
-"$sdk/ipc/fastrpc/qaic/bin/qaic" "${inc[@]}" -o "$out" dsp/pulidsp.idl
+"$sdk/ipc/fastrpc/qaic/bin/qaic" "${inc[@]}" -o "$out" x2/pulidsp.idl
 "${hc[@]}" -I"$q" -I"$q/qurt" -I"$q/posix" -fPIC -shared -Wl,-Bsymbolic -Wl,--no-threads x2/service.c "$out/scales.c" "$out/hvx.o" "$out/pulidsp_skel.c" -o "$out/libpulidsp_skel.so"
-cc -O1 -include stdint.h -Duint8=uint8_t -Dint32=int32_t -I"$rpc/inc" "${inc[@]}" x2/replay.c "$out/pulidsp_stub.c" -L"$rpc/src/.libs" -lcdsprpc -o "$out/device"
+cc -O1 -include stdint.h -Duint8=uint8_t -Dint32=int32_t -Duint32=uint32_t -I"$rpc/inc" "${inc[@]}" x2/replay.c "$out/pulidsp_stub.c" -L"$rpc/src/.libs" -lcdsprpc -o "$out/device"
 export LD_LIBRARY_PATH="$rpc/src/.libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export ADSP_LIBRARY_PATH="$out;$tools/target/hexagon/lib/v81/G0/pic;${ADSP_LIBRARY_PATH:-}"
 timeout 15 "$out/device"

@@ -14,7 +14,7 @@ __kernel void x2_dot(__global const uchar *records, __global const float *scales
             d+=t*(int)a[k];
         }
         sums[row*16+j]=d;
-        acc[j/8]+=d*gains[(w[64+j/4]>>(2*(j%4)))&3];
+        acc[j/8]=fma((float)d,gains[(w[64+j/4]>>(2*(j%4)))&3],acc[j/8]);
     }
-    scores[row]=acc[0]*scales[w[68]]+acc[1]*scales[w[69]];
+    scores[row]=fma(acc[0],scales[w[68]],acc[1]*scales[w[69]]);
 }

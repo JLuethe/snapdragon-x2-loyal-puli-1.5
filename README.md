@@ -36,7 +36,10 @@ steps for one prompt, “The capital of Australia is”. The fused path combines
 and the first two FWHT stages. The dot kernel matched 1,024 synthetic comparisons.
 The v81 simulator and physical CDSP each matched 1,024 integer sums from 64 real
 blocks with synthetic signed activations. This checks decoding before gain application.
-Full DSP inference, sustained performance and chat behavior remain unverified.
+The local Q2_X2 conversion matched NEON on 4,040,960 logits across five short prompts.
+Live chat, streaming and prompt reuse passed. A physical Hexagon replay matched all twelve
+sampled FFN rows after a rounding fix. Full DSP inference and sustained speed remain open.
+[Read the validation report and checksums](VALIDATION.md).
 
 ## Source build
 
@@ -46,8 +49,8 @@ The build uses native CPU features. Files go under ~/local-ai/puli-x2.
 Start with a supervised short test on a stable machine.
 
 ```sh
-JOBS=4 ./setup.sh
-./puli --threads 4 --mode reference --tokens 16 'What is the capital of Australia?'
+JOBS=1 ./setup.sh
+./puli --threads 4 --mode reference --ctx 512 --tokens 96 'What is the capital of Australia?'
 ```
 
 Run ./puli --help for mode, context and reasoning options. The optional --serve mode
@@ -62,7 +65,7 @@ After setup, run tests/parity.sh to compare logits. Use python tests/blocks.py
 set HEXAGON_SDK_ROOT, HEXAGON_TOOLS_ROOT and FASTRPC_ROOT to your local installations.
 Use dsp/run.sh sim for simulation and dsp/run.sh for physical replay. On ARM with
 x86 tools, configure QEMU_LD_PREFIX and SIM_LIBS for the simulator dependencies.
-The two-bit layout is an in-memory experiment. The launcher uses Loyal's original file.
+The launcher defaults to the original file. The optional x2 mode requires a local conversion.
 
 [HexEngine](https://github.com/JLuethe/hexengine) inspired the plan for batched RPC
 and split projections. [HexEngine Lab](https://github.com/JLuethe/snapdragon-x2-hexengine-lab)

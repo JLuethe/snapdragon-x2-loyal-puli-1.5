@@ -11,3 +11,11 @@ int pulidsp_replay(remote_handle64 h,const uint8 *data,int bytes,int32 *sums,int
     qurt_hvx_unlock();
     return rc;
 }
+
+#include "HAP_perf.h"
+int pulidsp_timed(remote_handle64 h,const uint8 *data,int bytes,int32 *sums,int count,uint32 *elapsed_us){
+    uint64 start=HAP_perf_get_time_us();
+    int rc=pulidsp_replay(h,data,bytes,sums,count);
+    *elapsed_us=(uint32)(HAP_perf_get_time_us()-start);
+    return rc;
+}

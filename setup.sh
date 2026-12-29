@@ -15,6 +15,7 @@ if [[ ! -f $l/.puli-patched ]]; then
     touch "$stage/.puli-patched"
     mv -T "$stage" "$l"
 fi
+scripts/request-errors.sh "$l"
 cmake -S "$l" -B "$l/build" -DGGML_NATIVE=ON -DLLAMA_BUILD_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build "$l/build" -j"${JOBS:-12}" --target llama-bench llama-server test-quantize-fns
 scripts/optimize.sh

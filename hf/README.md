@@ -25,6 +25,6 @@ Independent community project, unaffiliated with Qualcomm, Meta or Loyal.
 
 ## Experimental Q2_X2
 
-Based on Loyal Puli 1.5 by [Loyal](https://loyal.ai), with 256 ternary values repacked into four two-bit planes and the original gains and scales retained. The CPU kernel matched a complete sampled row in each of 312 tensors. Adreno X2-90 and physical Hexagon v81 independently matched 4,992 sums and 312 scaled blocks in standalone tests using synthetic activations. The current accelerator work covers block replay only. Full converted-model generation remains unverified. No derivative checkpoint is hosted here.
+Based on Loyal Puli 1.5 by [Loyal](https://loyal.ai), with 256 ternary values repacked into four two-bit planes and the original gains and scales retained. The CPU kernel matched a complete sampled row in each of 312 tensors. Adreno X2-90 and physical Hexagon v81 independently matched 4,992 sums and 312 scaled blocks in standalone tests using synthetic activations. A separate physical Hexagon test matched 12 complete FFN rows using traced activations. Both accelerator paths remain standalone. Local Q2_X2 CPU generation matched all 4,040,960 NEON logits across five short prompts. Chat and streaming passed. [See checksums and test limits](https://github.com/JLuethe/snapdragon-x2-loyal-puli-1.5/blob/main/VALIDATION.md). No derivative checkpoint is hosted here.
 
 [Read the test methods, limitations and HexEngine review](https://github.com/JLuethe/snapdragon-x2-loyal-puli-1.5/blob/main/X2.md).
