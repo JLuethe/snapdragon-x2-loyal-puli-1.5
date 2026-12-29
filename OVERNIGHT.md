@@ -1,8 +1,8 @@
 # Trit and Spark • overnight engineering checklist
 
-**76 of 102 numbered tasks complete.** Of the 26 still open, three have partial evidence. See [the December 29 report](VALIDATION.md) for checksums, observations and the unresolved crash. The earlier 12 unnumbered checks are separate.
+**77 of 102 numbered tasks complete.** Of the 25 still open, three have partial evidence. See [the December 29 report](VALIDATION.md) for checksums, observations and the unresolved crash. The earlier 12 unnumbered checks are separate.
 
-Keep sustained performance work paused. Checks 044, 048, 051 and 053 use short correctness runs only. Checks 072, 076, 079 and 080 cover a single traced token and a sample of twelve FFN rows. Check 056 covers correctness only. Check 078 identifies an address-space ceiling. Check 089 covers configured capacity with a short prompt. Checks 085 and 087 cover template rendering.
+Keep sustained performance work paused. Checks 044, 048, 051 and 053 use short correctness runs only. Checks 072, 076, 079 and 080 cover a single traced token and a sample of twelve FFN rows. Check 056 covers correctness only. Check 078 identifies an address-space ceiling. Check 098 publishes the short validation table only. Check 089 covers configured capacity with a short prompt. Checks 085 and 087 cover template rendering.
 
 ## Completed before the interruption
 
@@ -138,7 +138,7 @@ Stop on any new storage errors, controller reset, persistent display lag, failed
 - [x] 095. Test interrupted downloads and checksum failures.
 - [x] 096. Build a relocatable ARM64 release with dependency notices.
 - [x] 097. Test the release without access to the build tree.
-- [ ] 098. Publish checksums and a reproducible benchmark table.
+- [x] 098. Publish checksums and a reproducible benchmark table.
 - [x] 099. Update the Hugging Face card with verified results.
 - [ ] 100. Publish derivative weights only after full validation and license review.
 - [x] 101. Write the morning summary with failures, unknowns and next decisions.
