@@ -1,8 +1,8 @@
 # Trit and Spark • overnight engineering checklist
 
-**81 of 102 numbered tasks complete.** Of the 21 still open, four have partial evidence. See [the December 29 report](VALIDATION.md) for checksums, observations and the unresolved crash. The earlier 12 unnumbered checks are separate.
+**82 of 102 numbered tasks complete.** Of the 20 still open, three have partial evidence. See [the December 29 report](VALIDATION.md) for checksums, observations and the unresolved crash. The earlier 12 unnumbered checks are separate.
 
-Keep sustained performance work paused. Checks 044, 048, 051 and 053 use short correctness runs only. Checks 072, 076, 079 and 080 cover a single traced token and a sample of twelve FFN rows. Check 056 covers correctness only. Check 069 compares original NEON and Q2_X2. Check 082 covers a hybrid layer with all six ternary projections on DSP. Check 092 tested a single Stock 309 draft. Check 093 measures server peak memory on a short counting prompt. Check 078 identifies an address-space ceiling. Check 098 publishes the short validation table only. Check 089 covers configured capacity with a short prompt. Checks 085 and 087 cover template rendering.
+See [the follow-up report](FOLLOWUP.md) for the display timing comparison and the session-owned DSP cache. Persistent host mappings remain untested under 081. Keep sustained performance work paused. Checks 044, 048, 051 and 053 use short correctness runs only. Checks 072, 076, 079 and 080 cover a single traced token and a sample of twelve FFN rows. Check 056 covers correctness only. Check 069 compares original NEON and Q2_X2. Check 082 covers a hybrid layer with all six ternary projections on DSP. Check 092 tested a single Stock 309 draft. Check 093 measures server peak memory on a short counting prompt. Check 078 identifies an address-space ceiling. Check 098 publishes the short validation table only. Check 089 covers configured capacity with a short prompt. Checks 085 and 087 cover template rendering.
 
 ## Completed before the interruption
 
@@ -27,7 +27,7 @@ Keep sustained performance work paused. Checks 044, 048, 051 and 053 use short c
 - [x] 004. Sample available memory, swap, CPU temperature and power state.
 - [x] 005. Detect gaps caused by sleep, shutdown or clock changes.
 - [x] 006. Check whether PCIe events recur without inference.
-- [ ] 007. **Partial** Check for new display timeouts and correlate with idle transitions.
+- [x] 007. Check for new display timeouts and correlate with idle transitions.
 - [x] 008. Review Btrfs errors and NVMe controller resets.
 - [x] 009. Distinguish FastRPC failures from GPU and display messages.
 - [x] 010. Preserve logs privately and exclude device identifiers from public results.

@@ -9,6 +9,7 @@ struct Trace {
             fprintf(stderr,"bad tensor for %s\n",key);std::exit(13);
         }
         auto path=std::string(dir)+"/"+key+".f32";
+        if(std::getenv("PULI_LAYER") && !done) path+=".cold";
         FILE *file=fopen(path.c_str(),"wb");
         if(!file || fwrite(t->data,4,length,file)!=(size_t)length || fclose(file)) std::exit(14);
     }
@@ -21,7 +22,11 @@ struct Trace {
             if(selected){
                 self.save("layer",t,6656);
                 self.done=true;
-            } else self.save(t->src[0]->name,t,t->ne[0]);
+            } else {
+                self.save(t->src[0]->name,t,t->ne[0]);
+                const auto key=std::string(t->src[0]->name)+".input";
+                self.save(key.c_str(),t->src[1],t->src[1]->ne[0]);
+            }
             return true;
         }
         if(self.done) return !ask;

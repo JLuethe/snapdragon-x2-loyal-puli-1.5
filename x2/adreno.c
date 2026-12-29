@@ -51,5 +51,6 @@ int main(int argc,char **argv){
     printf("%zu exact sums, %zu exact scaled blocks\n",n*16,n);
     for(int i=0;i<4;i++) clReleaseMemObject(buf[i]);
     if(argc==2 && !strcmp(argv[1],"--rows")) OK(gpu_rows(ctx,q,p));
+    if(argc==3 && !strcmp(argv[1],"--matrices")) OK(gpu_matrices(ctx,q,p,argv[2]));
     clReleaseKernel(k);clReleaseProgram(p);clReleaseCommandQueue(q);clReleaseContext(ctx);
 }

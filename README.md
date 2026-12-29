@@ -37,10 +37,15 @@ and the first two FWHT stages. The dot kernel matched 1,024 synthetic comparison
 The v81 simulator and physical CDSP each matched 1,024 integer sums from 64 real
 blocks with synthetic signed activations. This checks decoding before gain application.
 The local Q2_X2 conversion matched NEON on 8,890,112 logits across thirteen short prompts.
-Live chat, streaming and prompt reuse passed. Adreno matched twelve complete FFN rows.
+Live chat, streaming and prompt reuse passed. Adreno matched 61,440 rows across all six ternary matrices in layer 0.
 Hexagon computed all six ternary projections in layer 0 and matched the CPU layer output and logits.
 The hybrid step was slower. DFlash2 accepted zero of fifteen proposals on a short test for each target. Full DSP inference and sustained speed remain open.
 [Read the validation report and checksums](VALIDATION.md).
+
+The [follow-up report](FOLLOWUP.md) covers persistent weights on physical Hexagon,
+matrix replay on Adreno, and a greedy Puli decoder that uses recent tokens to
+propose continuations. The second Hexagon step reused 131,389,440 bytes of weights.
+The normal server stays on CPU. The speculative decoder is a standalone experiment.
 
 ## Source build
 

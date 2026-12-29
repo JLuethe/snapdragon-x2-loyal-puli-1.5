@@ -4,4 +4,7 @@ interface pulidsp : remote_handle64 {
     AEEResult replay(in sequence<uint8> data, rout sequence<int32> sums);
     AEEResult timed(in sequence<uint8> data, rout sequence<int32> sums, rout uint32 elapsed_us);
     AEEResult project(in sequence<uint8> weights, in sequence<uint8> acts, rout sequence<int32> rows, rout uint32 elapsed_us);
+    AEEResult store_matrix(in uint32 matrix, in uint32 first, in sequence<uint8> weights);
+    AEEResult multiply(in uint32 matrix, in uint32 first, in sequence<uint8> acts, rout sequence<int32> rows);
+    AEEResult clear_matrix(in uint32 matrix);
 };

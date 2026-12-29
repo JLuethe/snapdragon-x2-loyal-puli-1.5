@@ -95,6 +95,24 @@ int main(void){
     int closed=pulidsp_close(h);
     if(!invalid || closed || pulidsp_open(pulidsp_URI "&_dom=cdsp",&h))return 4;
     puts("short request rejected, session closed and reopened");
+    // A partially populated resident matrix must not be executable. Reject
+    // duplicate, misaligned and out-of-order writes, then allow a clean reset.
+    int32 probe;
+    int bad=pulidsp_store_matrix(h,0,0,weights[0][0],B*70) ||
+        !pulidsp_multiply(h,0,0,acts[0],sizeof acts,&probe,1) ||
+        !pulidsp_store_matrix(h,0,0,weights[0][0],B*70) ||
+        !pulidsp_store_matrix(h,0,1,weights[0][0],B*70-1) ||
+        !pulidsp_store_matrix(h,0,2,weights[0][0],B*70) ||
+        !pulidsp_store_matrix(h,6,0,weights[0][0],B*70) ||
+        pulidsp_clear_matrix(h,0) || pulidsp_clear_matrix(h,0) ||
+        pulidsp_store_matrix(h,0,0,weights[0][0],B*70);
+    int early=pulidsp_close(h);
+    if(bad || early || pulidsp_open(pulidsp_URI "&_dom=cdsp",&h))return 5;
+    if(!pulidsp_store_matrix(h,0,1,weights[0][0],B*70)){
+        pulidsp_close(h);
+        return 6;
+    }
+    puts("cache rejection, reset and early close passed");
     // Same fixture as the legacy calls. Pass the activation vector once.
     int32 tile[N];
     uint32 service=0;

@@ -15,19 +15,25 @@ c++ -Wno-deprecated-declarations -O1 -std=c++17 -I"$d/x2-runtime/include" -I"$d/
 for mode in cpu fallback dsp; do
     dir=$PWD/build/day/layer-$mode
     mkdir -p "$dir"
-    rm -f "$dir"/*.f32
+    rm -f "$dir"/*.f32 "$dir"/*.f32.cold
     opts=()
     if [[ $mode != cpu ]]; then opts+=("LD_PRELOAD=$out/layer.so"); fi
     if [[ $mode == fallback ]]; then opts+=(PULI_FAIL_TILE=1); fi
-    timeout 50 env PULI_LAYER=1 PULI_TRACE="$dir" "${opts[@]}" "$out/check" "${PULI_X2_FILE:-$d/Loyal-Puli-1.5-30B-Q2_X2.gguf}" 2 Hello >"$dir/logits.bin" 2>"$dir/log"
-    grep -E '^(layer |sample=)' "$dir/log"
+    timeout 50 env PULI_LAYER=1 PULI_TRACE="$dir" "${opts[@]}" "$out/check" "${PULI_X2_FILE:-$d/Loyal-Puli-1.5-30B-Q2_X2.gguf}" 3 Hello >"$dir/logits.bin" 2>"$dir/log"
+    grep -E '^(layer |resident |sample=)' "$dir/log"
     test -s "$dir/layer.f32"
-    test "$(find "$dir" -name 'blk*.f32' | wc -l)" = 6
+    test "$(find "$dir" -name 'blk*.weight.f32' | wc -l)" = 6
+    test "$(find "$dir" -name '*.f32.cold' | wc -l)" = 13
+    test "$(find "$dir" -name '*.f32' | wc -l)" = 13
     if [[ $mode != cpu ]]; then
         grep -qx 'layer close=0' "$dir/log"
-        for file in build/day/layer-cpu/{*.f32,logits.bin}; do cmp "$file" "$dir/${file##*/}"; done
+        for file in build/day/layer-cpu/{*.f32,*.f32.cold,logits.bin}; do cmp "$file" "$dir/${file##*/}"; done
     fi
 done
 grep -q '^layer fallback' build/day/layer-fallback/log
-test "$(grep -c '^layer blk' build/day/layer-dsp/log)" = 6
+test "$(grep -c '^layer blk' build/day/layer-dsp/log)" = 12
+awk '/^resident / {
+    split($3,w,"="); split($4,c,"="); n++
+    if(n<=6){sent+=w[2]}else{repeat+=w[2]; calls+=c[2]}
+} END {exit !(n==12 && sent==131389440 && repeat==0 && calls==32)}' build/day/layer-dsp/log
 echo 'Layer, six matrices and logits matched for DSP and CPU fallback'

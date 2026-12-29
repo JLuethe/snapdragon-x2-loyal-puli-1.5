@@ -10,6 +10,12 @@
 
 static remote_handle64 handle;
 static int opened, failed;
+#include "matrix_shapes.h"
+static const void *resident[N_MATRICES];
+static const char *names[N_MATRICES]={
+    "blk.0.attn_q.weight","blk.0.attn_gate.weight","blk.0.attn_output.weight",
+    "blk.0.ffn_gate.weight","blk.0.ffn_up.weight","blk.0.ffn_down.weight"
+};
 static float staging[19968];
 static double now_us(void){
     struct timespec t;
@@ -42,23 +48,38 @@ int puli_layer_tile(const char *name,const void *weights,const void *acts,float 
     int blocks=width/256, stride=blocks*70, batch=131072/stride;
     if(batch>128)batch=128;
     int calls=0;
-    uint32 elapsed=0,service=0;
+    int id=0;
+    while(id<N_MATRICES && strcmp(name,names[id]))id++;
+    if(id==N_MATRICES || width!=widths[id] || rows!=heights[id])return 0;
     double start=now_us();
-    for(int r=0;r<rows;r+=batch){
-        int n=rows-r<batch?rows-r:batch;
-        int32 reply[128];
-        int bytes=n*stride;
-        if(r && getenv("PULI_FAIL_TILE"))bytes--;
-        int rc=pulidsp_project(handle,(const uint8 *)weights+r*stride,bytes,
-                               acts,blocks*292,reply,n,&elapsed);
-        if(rc)return fallback(rc);
-        memcpy(staging+r,reply,n*4);
-        service+=elapsed;
-        calls++;
+    {
+        int32 tile[ROW_TILE];
+        int sent=0;
+        if(resident[id]!=weights){
+            if(pulidsp_clear_matrix(handle,id))return fallback(-2);
+            for(int r=0;r<rows;r+=batch){
+                int n=rows-r<batch?rows-r:batch;
+                int bytes=n*stride;
+                if(r && getenv("PULI_FAIL_TILE"))bytes--;
+                int rc=pulidsp_store_matrix(handle,id,r,(const uint8 *)weights+r*stride,bytes);
+                if(rc)return fallback(rc);
+                sent+=bytes;
+                calls++;
+            }
+            resident[id]=weights;
+        }
+        for(int r=0;r<rows;r+=ROW_TILE){
+            int n=rows-r<ROW_TILE?rows-r:ROW_TILE;
+            int rc=pulidsp_multiply(handle,id,r,acts,blocks*292,tile,n);
+            if(rc)return fallback(rc);
+            memcpy(staging+r,tile,n*4);
+            calls++;
+        }
+        fprintf(stderr,"resident matrix=%d weight_bytes=%d calls=%d\n",id,sent,calls);
     }
     for(int r=0;r<rows;r++)if(!isfinite(staging[r]))return fallback(-1);
     memcpy(dst,staging,rows*4);
-    fprintf(stderr,"layer %s rows=%d calls=%d service_us=%u wall_us=%.0f\n",
-            name,rows,calls,service,now_us()-start);
+    fprintf(stderr,"layer %s rows=%d calls=%d wall_us=%.0f\n",
+            name,rows,calls,now_us()-start);
     return 1;
 }

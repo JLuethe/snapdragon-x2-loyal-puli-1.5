@@ -86,7 +86,9 @@ python tests/guard.py python tests/chat.py "$stage/puli-arm64/x2-bin/llama-serve
 
 The local archive includes native binaries and notices. Bubblewrap verified checksums, library selection and server startup in version mode with the source tree and home directory hidden. Weights, SDK and device logs stay local.
 
-## Layer 0 and accelerator checks • December 29 follow-up
+## Layer 0 and accelerator checks • initial streaming implementation
+
+These measurements describe the first streaming implementation. [The later experiment](FOLLOWUP.md) covers the current session cache, multi-step comparisons, GPU matrix replay and target-only speculation.
 
 A test-only llama.cpp hook routed all six Q2_X2 matrices in layer 0 to the physical Hexagon v81. On a single decode step following “Hello”, the CPU handled the Q8_0 key and value projections, attention, normalization, activation quantization, residuals and remaining layers. The DSP computed every row of the six ternary matrices. The ordinary server stays CPU-only.
 
