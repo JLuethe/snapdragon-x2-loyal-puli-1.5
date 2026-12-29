@@ -13,6 +13,8 @@ After resume both file digests matched. Short CPU tests showed zero new storage 
 | Original TQ1_G | 7,603,581,504 | `e6005c21f57c8383d57fb9cb3c44c972dde7b3c69545af1fd8d9f3ce4c52182c` |
 | Local Q2_X2 | 8,774,824,512 | `ad6a4a5d11d78ff474f615746b7696e909d0e79ef97cfd47ade340968045cf10` |
 
+Later, repeated I²C and DMA errors appeared on the ASUS embedded controller bus. The temperature monitor and validation wrapper now exclude the embedded controller and retain SoC thermal zones and NVMe sensors. The wrapper also checks for new bus warnings. The relationship to the earlier freeze is unknown.
+
 ## CPU correctness
 
 With llama.cpp b13449, four threads, power saver and 512 context, all four paths returned “ Canberra. The capital” for “The capital of Australia is”. All 808,192 FP32 logits matched byte for byte. Q2_X2 sequential and batched prefill also agreed. Arithmetic, code, prose and Unicode added 3,232,768 matching logits for NEON versus Q2_X2. These comparisons cover 20 greedy steps across five prompts.

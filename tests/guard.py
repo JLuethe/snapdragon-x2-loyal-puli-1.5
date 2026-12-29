@@ -3,7 +3,7 @@ from pathlib import Path
 import contextlib,os,signal,subprocess,sys,time,resource,fcntl
 
 zones=list(Path('/sys/class/thermal').glob('thermal_zone*/temp'))
-zones.extend(p for p in Path('/sys/class/hwmon').glob('hwmon*/temp*_input') if (p.parent/'name').read_text().strip() in ('nvme','asus_glymur_ec'))
+zones.extend(p for p in Path('/sys/class/hwmon').glob('hwmon*/temp*_input') if (p.parent/'name').read_text().strip() == 'nvme')
 pci=list(Path('/sys/bus/pci/devices').glob('0005:*/aer_dev_*'))
 fs=list(Path('/sys/fs/btrfs').glob('*/devinfo/*/error_stats'))
 def check():
@@ -18,6 +18,12 @@ def check():
     mem={l.split(':')[0]:int(l.split()[1]) for l in Path('/proc/meminfo').read_text().splitlines() if l.startswith(('MemAvailable:','SwapFree:'))}
     if mem['MemAvailable']<8*1024**2: raise RuntimeError('memory stop')
     return max(temps)/1000,mem
+def check_bus(since):
+    messages=subprocess.check_output(
+        ['journalctl','-b','-k','-p','warning','--since',f'@{since}',
+         '--no-pager','--quiet','-o','cat'],text=True,timeout=1)
+    if 'a84000.i2c' in messages or 'a00000.dma-controller' in messages:
+        raise RuntimeError('Embedded controller bus warning. Stop validation.')
 def desktop():
     if subprocess.check_output(['powerprofilesctl','get'],text=True,timeout=2).strip()!='power-saver':
         raise RuntimeError('power saver required')
@@ -28,6 +34,9 @@ if __name__=='__main__':
     lock=open('build/validation.lock','a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     desktop()
+    since=int(time.time())-60
+    check_bus(since)
+    next_bus_check=time.monotonic()+2
     peak,mem=check()
     print('Before',peak,mem,file=sys.stderr,flush=True)
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
@@ -37,6 +46,9 @@ if __name__=='__main__':
     try:
         while p.poll() is None:
             peak=max(peak,check()[0])
+            if time.monotonic()>=next_bus_check:
+                check_bus(since)
+                next_bus_check=time.monotonic()+2
             if time.monotonic()-start>300: raise TimeoutError()
             time.sleep(.2)
     finally:
@@ -48,6 +60,7 @@ if __name__=='__main__':
                 os.killpg(p.pid,signal.SIGKILL)
             p.wait()
     desktop()
+    check_bus(since)
     after=check()
     peak=max(peak,after[0])
     usage=resource.getrusage(resource.RUSAGE_CHILDREN)

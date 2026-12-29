@@ -7,7 +7,7 @@ def action(t):
 
 def main():
     zones = list(Path('/sys/class/thermal').glob('thermal_zone*/temp'))
-    zones += [p for p in Path('/sys/class/hwmon').glob('hwmon*/temp*_input') if (p.parent/'name').read_text().strip() in ('nvme','asus_glymur_ec')]
+    zones += [p for p in Path('/sys/class/hwmon').glob('hwmon*/temp*_input') if (p.parent/'name').read_text().strip() == 'nvme']
     end=time.time()+8*3600
     last=0
     report=0
