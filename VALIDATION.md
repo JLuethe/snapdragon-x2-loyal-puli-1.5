@@ -51,6 +51,8 @@ Times start before backend initialization and end before teardown. Resource coun
 * The DSP module is ELF32. A single flat mapping of the 8.77 GB file exceeds its address space. The service accepts up to 32 records of 326 bytes per call. Actual available mapping space and persistent buffer lifetime remain untested.
 * Live localhost chat answered Paris, then Rome over streaming, then Paris again with 158 of 164 prompt tokens cached. Attribution headers matched. A budget of 16 generated tokens was too short for this chat. The test allows 96. Invalid tools triggered HTTP 500. After patching request parsing, malformed tools, messages and JSON all returned HTTP 400. Tool continuation was checked with mock data.
 
+See [the post-reboot checks](LIGHT-CHECKS.md) for the reviewed boot-error baseline and bounded battery fixtures.
+
 ## Reproduction on the test laptop
 
 Follow [the build and conversion instructions](X2.md) first. These commands assume the A16 PCIe topology, AC power, Hyprland, power-profiles-daemon and a user systemd session. The optional eight-hour monitor below requests **system suspend at 80°C** and warns at 75°C. The separate validation wrapper stops work at 70°C. Software polling cannot enforce a hardware temperature cap. The ordinary launcher does not start the monitor.

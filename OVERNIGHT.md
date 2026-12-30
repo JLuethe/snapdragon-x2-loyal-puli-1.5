@@ -1,8 +1,8 @@
 # Trit and Spark • overnight engineering checklist
 
-**83 of 102 numbered tasks complete.** Of the 19 still open, three have partial evidence. See [the December 29 report](VALIDATION.md) for checksums, observations and the unresolved crash. The earlier 12 unnumbered checks are separate.
+**91 of 102 numbered tasks complete.** Of the 11 still open, six have partial evidence. See [the December 29 report](VALIDATION.md) for checksums, observations and the unresolved crash. The earlier 12 unnumbered checks are separate.
 
-See [the follow-up report](FOLLOWUP.md) for the display timing comparison and the session-owned DSP cache. Persistent host mappings remain untested under 081. Keep sustained performance work paused. Checks 044, 048, 051 and 053 use short correctness runs only. Checks 072, 076, 079 and 080 cover a single traced token and a sample of twelve FFN rows. Check 056 covers correctness only. Check 069 compares original NEON and Q2_X2. Check 082 covers a hybrid layer with all six ternary projections on DSP. Check 092 tested a single Stock 309 draft. Check 093 measures server peak memory on a short counting prompt. Check 078 identifies an address-space ceiling. Check 098 publishes the short validation table only. Check 089 covers configured capacity with a short prompt. Checks 085 and 087 cover template rendering.
+See [the follow-up report](FOLLOWUP.md) for the display timing comparison and the session-owned DSP cache. See [the light checks and full-suite plan](LIGHT-CHECKS.md). Task 016 covers remote project recovery, with no whole-machine backup verified. Tasks 054–055, 057–058 and 065 use isolated kernel timings and prior short model samples. Task 068 uses paired official weight samples. Task 081 covers FastRPC host allocations and DSP session cleanup. Full-model scheduling checks 043 and 045–047 remain open despite the successful small fixtures. Keep sustained performance work paused. Checks 044, 048, 051 and 053 use short correctness runs only. Checks 072, 076, 079 and 080 cover a single traced token and a sample of twelve FFN rows. Check 056 covers correctness only. Check 069 compares original NEON and Q2_X2. Check 082 covers a hybrid layer with all six ternary projections on DSP. Check 092 tested a single Stock 309 draft. Check 093 measures server peak memory on a short counting prompt. Check 078 identifies an address-space ceiling. Check 098 publishes the short validation table only. Check 089 covers configured capacity with a short prompt. Checks 085 and 087 cover template rendering.
 
 ## Completed before the interruption
 
@@ -39,7 +39,7 @@ See [the follow-up report](FOLLOWUP.md) for the display timing comparison and th
 
 ## First supervised session • stability gate
 
-- [ ] 016. Confirm backups and inspect drive health and controller error logs.
+- [x] 016. Confirm backups and inspect drive health and controller error logs.
 - [x] 017. Compare current PCIe link state with the earlier A16 SSD investigation.
 - [x] 018. Review the display-driver warning on boot.
 - [x] 019. Compare wall clock and monotonic time before correlating events.
@@ -74,22 +74,22 @@ Stop on any new storage errors, controller reset, persistent display lag, failed
 
 ## CPU performance matrix
 
-- [ ] 043. Start with a short 12-thread reference run and save the raw sample.
+- [ ] 043. **Partial** Start with a short 12-thread reference run and save the raw sample.
 - [x] 044. Compare reference, NEON and fused at equal prompt and decode lengths.
-- [ ] 045. Randomize order across five repetitions.
-- [ ] 046. Sweep 4, 6, 8, 10, 12, 14, 16 and 18 threads gradually.
-- [ ] 047. Compare performance cores alone with mixed scheduling.
+- [ ] 045. **Partial** Randomize order across five repetitions.
+- [ ] 046. **Partial** Sweep 4, 6, 8, 10, 12, 14, 16 and 18 threads gradually.
+- [ ] 047. **Partial** Compare performance cores alone with mixed scheduling.
 - [x] 048. Separate prompt processing from generation.
 - [ ] 049. Test prompt lengths 32, 128, 512 and 2,048.
 - [ ] 050. Compare 32, 128 and 256 generated tokens.
 - [x] 051. Report time to first token and end-to-end latency.
 - [ ] 052. Separate cold startup from warm startup without dropping system caches.
 - [x] 053. Measure peak resident memory and page faults.
-- [ ] 054. Compare isolated dot-product time with full-model time.
-- [ ] 055. Profile gain unpacking and horizontal reductions.
+- [x] 054. Compare isolated dot-product time with full-model time.
+- [x] 055. Profile gain unpacking and horizontal reductions.
 - [x] 056. Evaluate paired-row reuse of Q8_K activations.
-- [ ] 057. Check whether explicit rounding costs more than the fused passes save.
-- [ ] 058. Compare medians, spread and temperature drift.
+- [x] 057. Check whether explicit rounding costs more than the fused passes save.
+- [x] 058. Compare medians, spread and temperature drift.
 - [ ] 059. Retain the simplest variant that wins repeatably at matched accuracy.
 
 ## Quantization and memory
@@ -99,10 +99,10 @@ Stop on any new storage errors, controller reset, persistent display lag, failed
 - [x] 062. Validate two-bit repacking across all 312 tensors in streaming chunks.
 - [x] 063. Preserve the gain and scale bytes exactly.
 - [x] 064. Compare the 70-byte block with a padded layout.
-- [ ] 065. Benchmark unpacking overhead against the larger memory footprint.
+- [x] 065. Benchmark unpacking overhead against the larger memory footprint.
 - [x] 066. Keep activation quantization fixed during weight comparisons.
 - [x] 067. Evaluate Q8_0 activations separately from Q8_K.
-- [ ] 068. Compare official Q4_K_M and Q8_0 checkpoints after checking disk space.
+- [x] 068. Compare official Q4_K_M and Q8_0 checkpoints after checking disk space.
 - [x] 069. Measure task quality and logit drift on a common prompt set.
 
 ## Hexagon v81 • inspired by HexEngine
@@ -118,7 +118,7 @@ Stop on any new storage errors, controller reset, persistent display lag, failed
 - [x] 078. Check mapping limits before testing resident weights.
 - [x] 079. Compare CPU-only and split FFN rows at fixed token counts.
 - [x] 080. Validate output stitching and synchronization at the split.
-- [ ] 081. **Partial** Check mapped buffer lifetime and cleanup on early exit.
+- [x] 081. Check mapped buffer lifetime and cleanup on early exit.
 - [x] 082. Test a single layer before expanding offload.
 - [ ] 083. **Partial** Require matched end-to-end logits and a repeatable speedup before enabling hybrid mode.
 

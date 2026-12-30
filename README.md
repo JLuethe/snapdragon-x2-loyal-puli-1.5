@@ -54,6 +54,8 @@ The runtime defaults to CPU. Keep tests supervised.
 
 [See the layout, validation and build steps](X2.md). The new ARM64 CPU type matched all 312 sampled projection rows. Adreno X2-90 and Hexagon v81 each reproduced 4,992 integer sums and 312 scaled blocks. These are small correctness tests. The Adreno replay runs independently. The Hexagon integration is limited to a test executable.
 
+[Read the light CPU checks, official weight comparison and full-suite plan](LIGHT-CHECKS.md).
+
 ## Experimental status
 
 **Throughput testing is paused after a system freeze during the first benchmark.**

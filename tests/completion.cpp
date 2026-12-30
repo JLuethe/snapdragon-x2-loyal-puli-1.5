@@ -17,7 +17,8 @@ int main(int argc,char **argv){
         "Based on Loyal Puli 1.5 by Loyal (https://loyal.ai), Q2_X2 repack":
         "Powered by Loyal Puli 1.5 by Loyal (https://loyal.ai)");
     const int steps=atoi(argv[2]);
-    if(steps<1 || steps>16) return 2;
+    const bool extended=std::getenv("PULI_EXTENDED");
+    if(steps<1 || steps>(extended?256:16)) return 2;
     auto start=Clock::now();
     llama_backend_init();
     auto mp=llama_model_default_params();
@@ -34,7 +35,9 @@ int main(int argc,char **argv){
     }
     Trace trace{std::getenv("PULI_TRACE")};
     if(trace.dir){cp.cb_eval=Trace::watch;cp.cb_eval_user_data=&trace;}
-    cp.n_threads=cp.n_threads_batch=4;
+    const char *nt=std::getenv("PULI_TEST_THREADS");
+    cp.n_threads=cp.n_threads_batch=nt?atoi(nt):4;
+    if(cp.n_threads<1 || cp.n_threads>18) return 14;
     auto *ctx=llama_init_from_model(model,cp);
     if(!ctx) return 4;
     const auto *v=llama_model_get_vocab(model);
@@ -43,9 +46,25 @@ int main(int argc,char **argv){
     fprintf(stderr,"load_ms=%.2f\n",ms(start));
     for(int i=3;i<argc;i++){
         llama_memory_clear(llama_get_memory(ctx),true);
-        std::vector<llama_token> t(256);
+        std::vector<llama_token> t(extended?4096:256);
         int n=llama_tokenize(v,argv[i],strlen(argv[i]),t.data(),t.size(),true,true);
         if(n<=0) return 6;
+        if(extended && std::getenv("PULI_TEST_FILL")){
+            int target=atoi(std::getenv("PULI_TEST_FILL"));
+            const char *question=std::getenv("PULI_TEST_SUFFIX");
+            if(!question)question=" Continue:";
+            llama_token tail[128];
+            int suffix=llama_tokenize(v,question,strlen(question),tail,128,false,false);
+            if(target<1 || target>2048 || suffix<1 || n+suffix>target)return 15;
+            const char *pad=" The trees cast long shadows along the river. Birds sing in the forest.";
+            llama_token pattern[64];
+            int len=llama_tokenize(v,pad,strlen(pad),pattern,64,false,false);
+            if(len<1)return 16;
+            for(int k=0;n<target-suffix;k++)t[n++]=pattern[k%len];
+            std::copy_n(tail,suffix,t.begin()+n);
+            n+=suffix;
+        }
+        if(n+steps>int(cp.n_ctx))return 17;
         const int prompt=n;
         std::string text;
         auto first=Clock::now(),decode=first;
@@ -54,7 +73,12 @@ int main(int argc,char **argv){
             if(!j && std::getenv("PULI_SEQUENTIAL")){
                 for(int k=0;k<n;k++)
                     if(llama_decode(ctx,llama_batch_get_one(t.data()+k,1))) return 7;
-            } else if(llama_decode(ctx,llama_batch_get_one(t.data(),n))) return 7;
+            } else {
+                int chunk=std::min(128,(int)llama_n_batch(ctx));
+                if(chunk<=0)return 18;
+                for(int k=0;k<n;k+=chunk)
+                    if(llama_decode(ctx,llama_batch_get_one(t.data()+k,std::min(chunk,n-k))))return 7;
+            }
             auto *p=llama_get_logits_ith(ctx,-1);
             if(!p || !std::all_of(p,p+nv,[](float x){return std::isfinite(x);})) return 8;
             t[0]=std::max_element(p,p+nv)-p;
