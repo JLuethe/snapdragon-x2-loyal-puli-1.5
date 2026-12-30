@@ -1,6 +1,6 @@
 # Loyal Puli 1.5 on Snapdragon X2 Elite
 
-![Trit riding a crimson dragon](assets/Trit-and-Spark.png)
+[![Trit rides Spark above a whiteboard showing the Q2_X2 repack, ARM NEON validation, Adreno layer 0 replay and Hexagon weight reuse](assets/Trit-and-Spark.png?v=2b9d8fb)](assets/Trit-and-Spark.png?v=2b9d8fb)
 
 Run Loyal's 30B ternary model on ARM64 Linux using its original 7.60 GB TQ1_G checkpoint.
 This community project targets the ASUS Zenbook A16. The first experiment replaces the
